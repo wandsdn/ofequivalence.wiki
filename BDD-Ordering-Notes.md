@@ -107,7 +107,7 @@ print_bdd_stats(tcp_src[0] + tcp_dst[0])
 ```
 
 Here is the resulting BDD with of TCP_SRC followed by TCP_DST simplified by using a 4 bit match on each field.
-![src dst bdd image](images/src_dst_bdd.pdf)
+![src dst bdd image](images/src_dst_bdd.png)
 
 If we look at the number of nodes it is the number of nodes in each combined (17 + 17). Because the TCP_SRC decision nodes come before TCP_DST in the BDD, this naturally combines nicely. For every node (i.e. each per bit decision) in TCP_SRC if it matches TCP_SRC the path continues with the next TCP_SRC match towards the output:1 action, otherwise the BDD jumps straight to the TCP_DST check.
 
@@ -131,4 +131,4 @@ In this case because TCP_DST has higher priority, but is ordered after TCP_SRC i
 The number of paths/matches is 16 (TCP_SRC break outs) + 16 (TCP_DST break outs) + 1 (both correct), and the number of nodes is 16x3 + 2, where the +2 comes from the terminal nodes. And 16 nodes are used in the TCP_SRC match, then another 2x 16 for the TCP_DST one for the case TCP_SRC matched and one for when it doesn't as these have different behaviour.
 
 Here is the resulting BDD with of TCP_DST followed by TCP_SRC simplified by using a 4 bit match on each field.
-![dst src bdd image](images/dst_src_bdd.pdf)
+![dst src bdd image](images/dst_src_bdd.png)
