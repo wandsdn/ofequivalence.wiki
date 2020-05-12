@@ -18,7 +18,7 @@ except ImportError:
     pass
 import operator
 from ofequivalence.rule import Match
-from ofequivalence.cuddbdd import wc_to_BDD, BDD_to_matches
+from ofequivalence.cuddbdd import wc_to_BDD, BDD_to_wcs, BDD_to_matches
 
 random.seed(0)
 
@@ -48,7 +48,7 @@ for _ in range(8):
 
 def print_bdd_stats(bdd):
     print("Number of Nodes:", len(bdd))
-    print("Number of Match()'s:", len(list(BDD_to_matches(bdd))))
+    print("Number of Match()'s:", sum(1 for _ in BDD_to_wcs(bdd)))
 
 tcp_src_bdd = reduce(operator.add, tcp_src)
 tcp_dst_bdd = reduce(operator.add, tcp_dst)
@@ -124,6 +124,14 @@ If we look at the number of nodes it is the number of nodes in each combined (17
 
 However, there are 17 Match()'s returned, this is because each bit of TCP_SRC that fails to match makes a unique path through the BDD. One path is {TCP_SRC: 55341}, the next 16 correspond to the correct TCP_DST match and: 1) the 1st bit not matching TCP_SRC {TCP_SRC:0x0/0x8000, TCP_DST: 25248}; 2) the 1st bit matching TCP_SRC but not the 2nd {TCP_SRC:0x8000/0xC000, TCP_DST: 25248} etc.
 
+For an example of a good ordering with a larger number of rules consider combining all in the same order the BDD ordering:
+```
+print_bdd_stats(tcp_src_bdd + tcp_dst_bdd + udp_src_bdd + udp_dst_bdd)
+... Number of Nodes : 439
+... Number of Match()'s : 6778416
+```
+Notice the BDD is fairly small, however the number of paths/Match()'s through it is significantly larger.
+Naively reading all paths out of a BDD like this is not efficient.
 
 ### Combining Exact Matches of Different Fields Bad Ordering
 
@@ -148,5 +156,11 @@ In this case because TCP_DST has higher priority, but is ordered after TCP_SRC i
 
 The number of paths/matches is 16 (TCP_SRC break outs) + 16 (TCP_DST break outs) + 1 (both correct), and the number of nodes is 16x3 + 2, where the +2 comes from the terminal nodes. And 16 nodes are used in the TCP_SRC match, then another 2x 16 for the TCP_DST one for the case TCP_SRC matched and one for when it doesn't as these have different behaviour.
 
-
-
+For an example of a bad ordering with a larger number of rules consider combining all in the opposite order to the BDD ordering:
+```
+print_bdd_stats(udp_dst_bdd + udp_src_bdd + tcp_dst_bdd + tcp_src_bdd)
+... Number of Nodes : 5367
+... Number of Match()'s : 30844320
+```
+The BDD is 12x the correctly ordered case fairly small, and the number of paths is 4.5x. 
+Naively reading all paths out of a BDD like this is not efficient.
