@@ -27,11 +27,11 @@ m.append("TCP_SRC", 80, None)
 print(m2.intersection(m))
 ... {TCP_SRC: 80, IPV4_DST: 192.168.0.160}
 ```
-The definitions for header-fields come from [openflow_desc.py](ofequivalence/openflow_desc.py). To define a new header-field add it to the oxm_fields list. It is important to define a unique id and the correct field length in bits, as these are used during conversion to Header Space wildcards and BDD's.
+The definitions for header-fields come from [openflow_desc.py](../blob/master/ofequivalence/openflow_desc.py). To define a new header-field add it to the oxm_fields list. It is important to define a unique id and the correct field length in bits, as these are used during conversion to Header Space wildcards and BDD's.
 
 ### Header Space wildcard
 
-[Header Space](https://www.usenix.org/system/files/conference/nsdi12/nsdi12-final8.pdf) wildcards are bit-vectors stored in an integer type. Wildcards make the Match().intersection() operation above very fast to compute. The code for Header Space wildcards lives in [headerspace.py](ofequivalence/headerspace.py).
+[Header Space](https://www.usenix.org/system/files/conference/nsdi12/nsdi12-final8.pdf) wildcards are bit-vectors stored in an integer type. Wildcards make the Match().intersection() operation above very fast to compute. The code for Header Space wildcards lives in [headerspace.py](../blob/master/ofequivalence/headerspace.py).
 
 For conversion to a wildcard use Match.get_wildcard().
 ```
@@ -55,9 +55,9 @@ print(flow_wildcard_to_flowmatches(wc, Match))
 BDD's are directed acyclic graphs which are an efficient form to represent a set of packets, and are ideally suited to perform set operations on. We use a multi-terminal BDD (MTBDD), where instead of representing a set of packets (mapped to true), sets of packets are mapped to forwarding decisions. BDD's structure is canonical and easily compared to another. A MTBDD maps from match to forwarding decision, so look-ups in this direction are fast.
 
 There are three implementations of BDD's:
-1. [cuddbdd.py](ofequivalence/cuddbdd.py) the default and recommended implementation which uses the CUDD BDD library.
-2. [bdd.py](ofequivalence/bdd.py) for debug purposes, a pure python implementation
-3. [cbdd.py](ofequivalence/cbdd.py) for debug purposes, a C++ implementation
+1. [cuddbdd.py](../blob/master/ofequivalence/cuddbdd.py) the default and recommended implementation which uses the CUDD BDD library.
+2. [bdd.py](../blob/master/ofequivalence/bdd.py) for debug purposes, a pure python implementation
+3. [cbdd.py](../blob/master/ofequivalence/cbdd.py) for debug purposes, a C++ implementation
 
 
 To convert a match to a BDD use ofequivalence.cuddbdd.wc_to_BDD. It takes a Header Space wildcard as its first argument, then the forwarding decision (in any representation), followed by a hashable version of the decision. Here we will simply use a string for both.
